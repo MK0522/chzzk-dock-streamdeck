@@ -3,7 +3,7 @@ Third-party software included in the Stream Deck plugin package.
 @elgato/streamdeck 3.0.8
 @elgato/schemas 0.7.0
 @elgato/utils 0.7.1
-@streamdeck/core 0.1.11
+@streamdeck/core 0.1.2
 
 MIT License
 
