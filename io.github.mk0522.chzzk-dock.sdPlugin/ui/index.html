@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src ws://127.0.0.1:*;style-src 'self' 'unsafe-inline';object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{background:transparent;font:12px "Segoe UI","Malgun Gothic",sans-serif;color:#ddd}
+*{box-sizing:border-box}body{margin:5px 10px 6px 4px;background:transparent}
+label,section{display:grid;grid-template-columns:75px minmax(0,1fr);gap:10px;align-items:center;min-height:26px;margin:3px 0}
+[hidden]{display:none!important}label>span:first-child,section>span:first-child{text-align:right;color:#aeb0b2}
+select,input{color-scheme:dark}
+select{font:inherit;width:100%;min-height:25px;background:#3d3e40;color:#fafafa;border:1px solid #55565a;border-radius:4px;padding:2px 6px}
+select:focus-visible,input:focus-visible{outline:2px solid #84bde7;outline-offset:1px}
+input{vertical-align:middle;accent-color:#39e4a4;margin:0 5px 2px 0}strong{font-weight:500;color:#ffd38b}
+strong[data-ok="true"]{color:#67ecc3}p{margin:4px 0 0 85px;color:#bcbfc2;word-break:keep-all;line-height:1.45}
+</style>
+<script src="inspector.js" defer></script>
+</head>
+<body>
+<label data-type="remote" hidden><span>열기</span><span><input id="newWindow" type="checkbox">새 창</span></label>
+<label data-type="slow" hidden><span>채팅 간격</span><select id="seconds">
+<option value="3">3초</option><option value="5">5초</option><option value="10" selected>10초</option><option value="30">30초</option><option value="60">1분</option><option value="120">2분</option><option value="300">5분</option>
+</select></label>
+<label data-type="cycle" hidden><span>순환 방식</span><select id="steps"><option value="3">수정 → 상호작용 → 고정</option><option value="2">상호작용 → 고정</option></select></label>
+<label data-type="layer" hidden><span>소스</span><select id="id"><option value="">선택하세요</option></select></label>
+<label data-type="layer" hidden><span>누르기</span><select id="operation"><option value="toggle">활성화 켜기 / 끄기</option><option value="capture">캡처 제외 켜기 / 끄기</option></select></label>
+<label data-type="layer" hidden><span>길게 누르기</span><span><input id="alternate" type="checkbox"><span id="alternateLabel">다른 동작</span></span></label>
+<label data-type="profile" hidden><span>전환할 계정</span><select id="profileId"><option value="">선택하세요</option></select></label>
+<section><span>현재 상태</span><strong id="status" aria-live="polite">로딩 중</strong></section>
+<p id="hint"></p>
+</body>
+</html>

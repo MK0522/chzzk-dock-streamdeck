@@ -1,0 +1,24 @@
+{
+  "name": "chzzk-dock-streamdeck",
+  "version": "0.1.11",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "streamdeck validate --no-update-check io.github.mk0522.chzzk-dock.sdPlugin",
+    "pack": "node pack.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.8"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.7",
+    "esbuild": "0.28.2",
+    "ws": "8.23.2"
+  },
+  "streamDeckRevision": 4
+}

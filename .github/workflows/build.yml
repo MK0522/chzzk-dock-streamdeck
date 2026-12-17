@@ -1,0 +1,41 @@
+name: Build Stream Deck plugin
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.deleted == false
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify version tag
+        shell: pwsh
+        run: |
+          node -e "const {version,streamDeckRevision=0}=require('./package.json'); const expected='v'+version+'.'+streamDeckRevision; if(process.env.GITHUB_REF_NAME!==expected){console.error('Expected tag '+expected); process.exit(1)}"
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Build and test
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+      - name: Validate and pack
+        run: npm run pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: io.github.mk0522.chzzk-dock.streamDeckPlugin
+          if-no-files-found: error
+          archive: false
