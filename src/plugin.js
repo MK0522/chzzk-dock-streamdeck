@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import deck from '@elgato/streamdeck';
 import {bridgeReason,call} from './bridge.js';
 import {keys,resolveKey,isMode,profileOptions} from './actions.js';

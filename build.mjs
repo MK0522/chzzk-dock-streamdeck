@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import {mkdir,copyFile,cp,readFile,writeFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {join} from 'node:path';
@@ -28,6 +29,9 @@ for (const [type,[Name,Tooltip]] of Object.entries(keys)) {
   manifest.Actions.push({UUID:UUID+'.'+type,Name,Tooltip,Icon:'imgs/'+type,Controllers:['Keypad'],
     SupportedInMultiActions:false,DisableAutomaticStates:true,UserTitleEnabled:type==='profile',
     States:[{Image:'imgs/'+type,TitleAlignment:'bottom',FontSize:9,FontStyle:'Bold'}]});
+}
+for (const notice of ['LICENSE','SOURCE.txt','THIRD_PARTY_NOTICES.txt']) {
+  await copyFile(notice,join(dir,notice));
 }
 await writeFile(dir+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
 await build({

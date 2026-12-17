@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,rename,rm} from 'node:fs/promises';
 import {join} from 'node:path';

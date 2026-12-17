@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 // Only fetch the signed profile's public CDN image. Never forward Dock headers.
 const cache=new Map();
 const thumbnailLimit=512*1024;

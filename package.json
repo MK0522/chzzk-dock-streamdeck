@@ -20,5 +20,6 @@
     "esbuild": "0.28.2",
     "ws": "8.23.2"
   },
-  "streamDeckRevision": 4
+  "streamDeckRevision": 4,
+  "license": "MPL-2.0"
 }

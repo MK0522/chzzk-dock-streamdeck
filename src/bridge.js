@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import {createHmac, randomBytes, timingSafeEqual} from 'node:crypto';
 import {open} from 'node:fs/promises';
 import {Agent,request} from 'node:http';

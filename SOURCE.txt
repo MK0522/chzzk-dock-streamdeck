@@ -1,0 +1,8 @@
+CHZZK Dock Stream Deck plugin
+
+The plugin source is available under the Mozilla Public License 2.0:
+https://github.com/MK0522/chzzk-dock-streamdeck
+Use the Git tag matching the plugin version (for example, v0.1.11.4).
+
+See LICENSE for the MPL and THIRD_PARTY_NOTICES.txt for separately licensed dependencies.
+Third-party trademarks and logos are not licensed under the MPL.

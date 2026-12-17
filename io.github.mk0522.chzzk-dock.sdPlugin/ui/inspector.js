@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 const byId=id=>document.getElementById(id);
 const help={
   dock:'짧게 누르면 독을 열거나 앞으로 가져오고, 맨 앞이면 창만 숨깁니다. 서버는 계속 실행됩니다. 열린 창에서 0.6초간 누르면 항상 위를 바꿉니다.',
