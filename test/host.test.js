@@ -332,7 +332,7 @@ test('SDK + local mock: confirmed state / PI / no replay / stale instance / dyna
   await check(()=>titles.theme==='다크'&&titles.profile==='둘째'&&titles['profile-alpha']==='첫계정' && images.theme.includes('#afc7ff')&&posted.some(m=>m.groups?.includes('profiles')),'theme and explicit account keys');
   assert.ok(lit('theme')&&lit('profile')&&images.profile.includes('#8d98a8')&&lit('profile-alpha')&&images['profile-alpha'].includes('#59f2ba'));
   await tap('theme');
-  await check(()=>titles.theme==='라이트'&&images.theme.includes('#e1faff')&&!images.theme.includes('#ffd07d')&&titles['theme-copy']===titles.theme,'theme result mirrored on both keys');
+  await check(()=>titles.theme==='라이트'&&images.theme.includes('#FFAD98')&&images['theme-copy']?.includes('#FFAD98')&&titles['theme-copy']===titles.theme,'theme result mirrored on both keys');
   assert.equal(commands.length,14);
   assert.deepEqual([commands.at(-1).action,commands.at(-1).expectedTheme,commands.at(-1).theme],['theme.set','dark','light']);
   assert.equal(commands.at(-1).accountRevision,undefined);

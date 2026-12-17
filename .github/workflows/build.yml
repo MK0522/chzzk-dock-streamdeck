@@ -5,20 +5,30 @@ on:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+.[0-9]+'
 
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vMAJOR.MINOR.PATCH.REVISION)
+        required: true
+        type: string
+
 permissions:
   contents: read
 
 jobs:
   build:
-    if: github.event.deleted == false
+    if: github.event_name == 'push' && github.event.deleted == false || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: windows-latest
     permissions:
       contents: write
     timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -26,7 +36,7 @@ jobs:
       - name: Verify version tag
         shell: pwsh
         run: |
-          node -e "const {version,streamDeckRevision=0}=require('./package.json'); const expected='v'+version+'.'+streamDeckRevision; if(process.env.GITHUB_REF_NAME!==expected){console.error('Expected tag '+expected); process.exit(1)}"
+          node -e "const {version,streamDeckRevision=0}=require('./package.json'); const expected='v'+version+'.'+streamDeckRevision; if(process.env.RELEASE_TAG!==expected){console.error('Expected tag '+expected); process.exit(1)}"
       - name: Install dependencies
         run: npm ci --ignore-scripts
       - name: Build and test
@@ -49,7 +59,7 @@ jobs:
         run: |
           $notes = 'RELEASE_NOTES.md'
           $installer = 'io.github.mk0522.chzzk-dock.streamDeckPlugin'
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
           $heading = Get-Content -LiteralPath $notes -Encoding UTF8 -TotalCount 1
           if (!$heading.EndsWith(" $tag") -or !(Test-Path -LiteralPath $installer -PathType Leaf)) {
             throw 'Release notes version or installer is missing'
