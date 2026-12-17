@@ -1,4 +1,4 @@
-name: Build Stream Deck plugin
+name: Release Stream Deck plugin
 
 on:
   push:
@@ -12,6 +12,8 @@ jobs:
   build:
     if: github.event.deleted == false
     runs-on: windows-latest
+    permissions:
+      contents: write
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,3 +41,18 @@ jobs:
           path: io.github.mk0522.chzzk-dock.streamDeckPlugin
           if-no-files-found: error
           archive: false
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = 'RELEASE_NOTES.md'
+          $installer = 'io.github.mk0522.chzzk-dock.streamDeckPlugin'
+          $tag = $env:GITHUB_REF_NAME
+          $heading = Get-Content -LiteralPath $notes -Encoding UTF8 -TotalCount 1
+          if (!$heading.EndsWith(" $tag") -or !(Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw 'Release notes version or installer is missing'
+          }
+          gh release create $tag $installer --verify-tag --title ($heading -replace '^# ', '') --notes-file $notes
+          exit $LASTEXITCODE
