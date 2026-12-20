@@ -7,7 +7,7 @@ import {avatar} from './avatar.js';
 
 const visible=new Map();
 const appErrors=new Set(['busy','capture_locked','channel_changed','invalid_action','login_required','not_found','offline','profile_unavailable','state_changed','paused','unavailable','unconfirmed','unknown_state','unsupported','window_blocked','window_closed']);
-const channelKeys = new Set(['chat','remote','emoji','slow','pause','skip']);
+const channelKeys = new Set(['chat','remote','collab','emoji','slow','pause','skip','ad']);
 const accountChanged=(a,b)=>a?.profileId!==b?.profileId || a?.channelId!==b?.channelId || a?.accountRevision!==b?.accountRevision;
 const report=state=>appErrors.has(state.error)?state.error:'app-error';
 let current, unverified=false, busy=false, polling=false, epoch=0, timer, nextGroups=0, lastInspector='';
@@ -15,12 +15,13 @@ let verifyUntil=0,verifyAttempts=0;
 let pending, renderReported=false, reportedStateError='', offlineReason='', loading=[];
 const cooldowns=new Map();
 const holdMs=600, cooldownMs=700, frameMs=100;
-const windowKey = key => ['dock','chat','remote'].includes(key.type);
+const windowKey = key => ['dock','chat','remote','collab'].includes(key.type);
 
 function group(key) {
   if (key.type==='emoji'||key.type==='slow') return 'chat';
   if (key.type==='pause'||key.type==='skip') return 'remote';
   if (key.type==='profile') return 'profiles';
+  if (key.type==='ad') return 'ad';
 }
 
 function animating(key) {
@@ -414,6 +415,7 @@ async function executePress(key,{at,state},long) {
   schedule(!nextGroups && groups().length?40:140);
   if (!visible.has(action.id)) return;
   if (key.type==='skip' && current.state.isLive===true) notify(key,'요청 보냄','ready');
+  if (key.type==='ad') notify(key,'미루기 요청','ready');
   if (command.action==='overlay.capture' && key.settings.alternate && long) await action.showOk();
 }
 

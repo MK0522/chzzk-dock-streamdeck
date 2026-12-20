@@ -57,9 +57,10 @@ function body(key,v,bg,fg) {
   }
   if (key.type==='dock') {
     if (v.tone==='on') icon+='<rect x="19" y="15" width="34" height="34" rx="9" stroke="'+fg+'" stroke-width="1.8" fill="none"/>';
-    if (v.topmost===true) icon+='<g id="dock-pin" transform="translate(53 20) rotate(35)"><circle r="9" fill="#102b26" stroke="#59f2ba"/><path d="M-4-5H4L3-4V0L5 2H-5L-3 0V-4Z" fill="#59f2ba"/><path d="M0 1V6" stroke="#59f2ba" stroke-width="1.8" stroke-linecap="round"/></g>';
-  } else if (['chat','remote'].includes(key.type) && v.topmost) {
-    icon+='<path d="M51 25v-4a3 3 0 1 1 6 0v4m-7 0h8v7h-8Z" fill="none" stroke="'+fg+'" stroke-width="1.8" stroke-linejoin="round"'+(key.type==='remote'?' transform="translate(0 15)"':'')+'/>';
+  }
+  if (v.topmost===true && ['dock','chat','remote','collab'].includes(key.type)) {
+    const y=key.type==='remote' && key.settings.newWindow===true?36:20;
+    icon+='<g id="'+key.type+'-pin" transform="translate(53 '+y+') rotate(35)"><circle r="9" fill="#102b26" stroke="#59f2ba"/><path d="M-4-5H4L3-4V0L5 2H-5L-3 0V-4Z" fill="#59f2ba"/><path d="M0 1V6" stroke="#59f2ba" stroke-width="1.8" stroke-linecap="round"/></g>';
   }
   if (key.type==='remote' && key.settings.newWindow===true) {
     icon+='<path d="M50 16h12v12H50zM53 25l6-6m-4 0h4v4" stroke="'+fg+'" stroke-width="1.5" fill="none"/>';
@@ -111,7 +112,7 @@ function image(key,v,available) {
 export async function draw(key,v,available) {
   const writes=[];
   const faces=v.layerFaces?.map(({tone,title})=>tone+':'+title).join(';');
-  const stamp=[available,v.topmost,v.tone,v.frame,v.capture,v.theme,v.mode,v.hold,v.cooldown,key.settings.newWindow,key.settings.steps,v.avatarUrl,!!key.photo,faces].join('|');
+  const stamp=[available,v.topmost,v.tone,v.frame,v.capture,v.theme,v.mode,v.hold,v.cooldown,key.settings.newWindow,key.settings.steps,key.settings.layerMode,v.avatarUrl,!!key.photo,faces].join('|');
   if (key.stamp!==stamp) {
     key.stamp=stamp;
     key.imageAt=performance.now();

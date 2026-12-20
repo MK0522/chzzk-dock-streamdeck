@@ -186,3 +186,32 @@ test('existing chat and popup remote keys hold only to change confirmed topmost'
   assert.equal(cmd('remote',{},true,{remotePanel:true,remoteWindow:'foreground',remoteTopmost:true}),undefined);
   assert.deepEqual(cmd('remote',{},false,{remotePanel:true}),{action:'remote.toggle',newWindow:false});
 });
+
+test('collab, ad, per-source layer mode, layer label, and obs removal',async()=>{
+  const {keys}=await import('../src/actions.js');
+  assert.equal(keys.layer[0],'오버레이 소스 제어');
+  assert.equal(keys.obs,undefined);
+
+  for (const [collabWindow,collabTopmost,expectedShort,expectedLong] of [
+    ['closed',false,{action:'collab.toggle'},undefined],
+    ['foreground',false,{action:'collab.toggle'},{action:'collab.toggle',enabled:true}],
+    ['background',true,{action:'collab.toggle'},{action:'collab.toggle',enabled:false}],
+  ]) {
+    assert.deepEqual(cmd('collab',{},false,{collabWindow,collabTopmost}),expectedShort);
+    assert.deepEqual(cmd('collab',{},true,{collabWindow,collabTopmost}),expectedLong);
+  }
+
+  assert.equal(resolveKey('ad',{},{...state,isLive:false,adCanPostpone:true}).title,'방송 OFF');
+  assert.equal(cmd('ad',{},false,{isLive:false,adCanPostpone:true}),undefined);
+  assert.equal(resolveKey('ad',{},{...state,isLive:true,adCanPostpone:false}).command,undefined);
+  const ready=resolveKey('ad',{},{...state,isLive:true,adCanPostpone:true,adRemained:2});
+  assert.equal(ready.title,'미루기 (2)');
+  assert.deepEqual(ready.command,{action:'ad.postpone',channelId:state.channelId});
+
+  const layers=[{id:'s1',name:'Chat',running:true,enabled:true,excludeFromCapture:false,captureApplied:false,modeOverride:null,effectiveMode:1}];
+  assert.equal(resolveKey('layer',{id:'s1',operation:'mode',layerMode:'follow'},{...state,layers}).command,undefined);
+  assert.deepEqual(cmd('layer',{id:'s1',operation:'mode',layerMode:'2'},false,{layers}),{action:'overlay.layer.mode',id:'s1',mode:2});
+  const overridden=[{...layers[0],modeOverride:2,effectiveMode:2}];
+  assert.equal(resolveKey('layer',{id:'s1',operation:'mode',layerMode:'2'},{...state,layers:overridden}).command,undefined);
+  assert.deepEqual(cmd('layer',{id:'s1',operation:'mode',layerMode:'follow'},false,{layers:overridden}),{action:'overlay.layer.mode',id:'s1',followGlobal:true});
+});

@@ -13,7 +13,9 @@ export const keys = {
   pin: ['고정','오버레이를 고정하고 마우스 입력을 아래 창으로 보냅니다.'],
   theme: ['테마 전환','확인된 현재 테마에서 다크와 라이트를 전환합니다.'],
   profile: ['계정 전환','설정에서 고른 치지직 계정으로 전환합니다.'],
-  layer: ['소스 제어','선택한 소스의 활성화 또는 캡처 제외를 전환합니다.']
+  layer: ['오버레이 소스 제어','선택한 소스의 활성화, 캡처 제외 또는 개별 모드를 전환합니다.'],
+  collab: ['합방 채팅창','짧게 누르면 합방 채팅창을 열거나 앞으로 올리고, 앞에 있으면 닫습니다. 열린 창에서 0.6초간 누르면 항상 위를 바꿉니다.'],
+  ad: ['중간 광고 미루기','방송 중 가능한 경우 중간 광고를 10분 미룹니다.']
 };
 const modes = ['고정','수정','상호작용'];
 const targets = {pin:0,edit:1,interact:2};
@@ -54,16 +56,27 @@ export function resolveKey(type, settings, state, long=false) {
       return {title,tone:'on',topmost:dockTopmost===true,command};
     }
     case 'chat':
-    case 'remote': {
-      const popup = type==='chat' || settings.newWindow === true;
-      const window = type==='chat' ? state.chatWindow : state.remoteWindow;
+    case 'remote':
+    case 'collab': {
+      const popup = type!=='remote' || settings.newWindow === true;
+      const window = type==='chat' ? state.chatWindow : type==='collab' ? state.collabWindow : state.remoteWindow;
       const isOpen = popup ? (['foreground','background','closed'].includes(window) ? window!=='closed' : null) : state.remotePanel;
       if (!channel && isOpen===false) return view('로그인 필요');
-      const short = type==='chat' ? {action:'chat.toggle'} : {action:'remote.toggle',newWindow:popup};
-      const topmost = popup && isOpen===true ? (type==='chat' ? state.chatTopmost : state.remoteTopmost) : null;
+      const short = type==='chat' ? {action:'chat.toggle'} : type==='collab' ? {action:'collab.toggle'} : {action:'remote.toggle',newWindow:popup};
+      const topmost = popup && isOpen===true ? (type==='chat' ? state.chatTopmost : type==='collab' ? state.collabTopmost : state.remoteTopmost) : null;
       const command = long ? (known(topmost) ? {...short,enabled:!topmost} : undefined) : short;
       if (popup && window==='background') return {title:'뒤에 있음',tone:'warning',command,topmost};
       return {...view(!known(isOpen)?'열기':!isOpen?'닫힘':'열림',isOpen,command),topmost};
+    }
+    case 'ad': {
+      if (!channel) break;
+      if (state.isLive===false) return {title:'방송 OFF',tone:'offair'};
+      if (state.adCanPostpone===true) {
+        const label=Number.isInteger(state.adRemained)?'미루기 ('+state.adRemained+')':'10분 미루기';
+        return {title:label,tone:'ready',command:{action:'ad.postpone',channelId}};
+      }
+      if (state.adCanPostpone===false) return view('미루기 불가',false);
+      break;
     }
     case 'emoji':
       if (channel && known(emojiOnly)) return view(badge(emojiOnly),emojiOnly,{action:'chat.emoji',channelId,enabled:!emojiOnly});
@@ -111,6 +124,19 @@ export function resolveKey(type, settings, state, long=false) {
       if (typeof settings.id!=='string'||!settings.id) return view('선택 필요');
       const layer = state.layers?.find(l=>l.id===settings.id);
       if (!layer) return view('소스 없음');
+      if (settings.operation==='mode' && !long) {
+        const raw=settings.layerMode??'follow';
+        if (raw==='follow') {
+          const following=layer.modeOverride==null;
+          return {...view('전체 따르기',following,following?undefined:{action:'overlay.layer.mode',id:layer.id,followGlobal:true}),mode:layer.effectiveMode};
+        }
+        const target=Number(raw);
+        if ([0,1,2].includes(target)) {
+          const active=layer.modeOverride===target;
+          return {...view(modes[target],active,active?undefined:{action:'overlay.layer.mode',id:layer.id,mode:target}),mode:target};
+        }
+        return view('모드 선택');
+      }
       const capture = (settings.operation==='capture') !== (long && settings.alternate===true);
       const result = (status,value,command) => ({...view(status,value,command),capture});
       if (capture) {

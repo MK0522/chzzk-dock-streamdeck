@@ -406,7 +406,7 @@ test('SDK + local mock: confirmed state / PI / no replay / stale instance / dyna
   send('willAppear','chat-hold');
   send('willAppear','remote-hold',{newWindow:true});
   send('willAppear','remote-embedded');
-  await check(()=>images['chat-hold']?.includes('M51 25')&&images['remote-hold']?.includes('M51 25')&&lit('remote-embedded'),'window keys visible');
+  await check(()=>images['chat-hold']?.includes('id="chat-pin"')&&images['remote-hold']?.includes('id="remote-pin"')&&lit('remote-embedded'),'window keys visible');
   const oldLength=commands.length;
   send('keyDown','chat-hold');
   await check(()=>images['chat-hold']?.includes('id="hold"')&&lit('chat-hold'),'chat hold remains lit');

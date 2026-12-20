@@ -11,7 +11,9 @@ const help={
   pin:'오버레이를 고정하고 마우스 입력을 아래 창으로 보냅니다.',
   interact:'오버레이 안의 버튼과 링크를 조작할 수 있습니다.',
   theme:'치지직 독의 다크·라이트 테마를 전환합니다.',
-  cycle:'모든 오버레이에 적용됩니다. 키에는 현재 모드가 표시됩니다.'
+  cycle:'모든 오버레이에 적용됩니다. 키에는 현재 모드가 표시됩니다.',
+  collab:'최소화됐거나 뒤에 있으면 앞으로 가져옵니다. 맨 앞이면 닫습니다. 열린 창에서 0.6초간 누르면 항상 위를 바꿉니다.',
+  ad:'방송 중 중간 광고를 10분 미룹니다. 남은 횟수가 없거나 오프라인이면 실행하지 않습니다.'
 };
 window.connectElgatoStreamDeckSocket=(port,uuid,event,info,actionInfo)=>{
   const {action,payload}=JSON.parse(actionInfo);
@@ -34,7 +36,7 @@ window.connectElgatoStreamDeckSocket=(port,uuid,event,info,actionInfo)=>{
   function update(){
     for (const input of inputs) {
       if (input.type==='checkbox') input.checked=settings[input.id]===true;
-      else input.value=settings[input.id]??({steps:'3',seconds:'10',operation:'toggle',id:'',profileId:''})[input.id];
+      else input.value=settings[input.id]??({steps:'3',seconds:'10',operation:'toggle',layerMode:'follow',id:'',profileId:''})[input.id];
     }
     let hint=help[type]||'';
     if (type==='skip') {
@@ -59,8 +61,10 @@ window.connectElgatoStreamDeckSocket=(port,uuid,event,info,actionInfo)=>{
     }
     if (type==='remote') hint=settings.newWindow?'새 창을 열거나 앞으로 가져옵니다. 맨 앞이면 닫습니다. 열린 새 창에서 0.6초간 누르면 항상 위를 바꿉니다.':'메인 독 안에서 리모컨을 열거나 닫습니다.';
     if (type==='layer') {
+      const modeRow=byId('layerModeRow');
+      if (modeRow) modeRow.hidden=settings.operation!=='mode';
       byId('alternateLabel').textContent=(settings.operation==='capture'?'활성화 전환':'캡처 제외 전환')+' (0.6초)';
-      hint=settings.alternate?'손을 뗄 때 한 번만 실행합니다. 키의 왼쪽은 캡처, 오른쪽은 소스 상태입니다.':'캡처 제외는 Windows 설정을 표시합니다. 실제로 숨겨졌는지는 녹화 화면에서 확인하세요.';
+      hint=settings.operation==='mode'?'선택한 소스 하나에만 모드를 지정하거나 전체 모드를 따르도록 되돌립니다.':settings.alternate?'손을 뗄 때 한 번만 실행합니다. 키의 왼쪽은 캡처, 오른쪽은 소스 상태입니다.':'캡처 제외는 Windows 설정을 표시합니다. 실제로 숨겨졌는지는 녹화 화면에서 확인하세요.';
       const selected=settings.id||'';
       const menu=byId('id');
       const marker=JSON.stringify([layers,selected]);
