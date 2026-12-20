@@ -60,9 +60,12 @@ jobs:
           $notes = 'RELEASE_NOTES.md'
           $installer = 'io.github.mk0522.chzzk-dock.streamDeckPlugin'
           $tag = $env:RELEASE_TAG
-          $heading = Get-Content -LiteralPath $notes -Encoding UTF8 -TotalCount 1
-          if (!$heading.EndsWith(" $tag") -or !(Test-Path -LiteralPath $installer -PathType Leaf)) {
-            throw 'Release notes version or installer is missing'
+          $heading, $body = (Get-Content -LiteralPath $notes -Raw -Encoding UTF8) -split '\r?\n', 2
+          if (!$heading.StartsWith('# ') -or !$heading.EndsWith(" $tag") -or
+              [string]::IsNullOrWhiteSpace($body) -or !(Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw 'Release notes version, body, or installer is missing'
           }
-          gh release create $tag $installer --verify-tag --title ($heading -replace '^# ', '') --notes-file $notes
+          $bodyPath = Join-Path $env:RUNNER_TEMP 'streamdeck-release-body.md'
+          Set-Content -LiteralPath $bodyPath -Value $body.Trim() -Encoding UTF8
+          gh release create $tag $installer --verify-tag --title $heading.Substring(2) --notes-file $bodyPath
           exit $LASTEXITCODE
