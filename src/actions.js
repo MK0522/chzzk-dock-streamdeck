@@ -6,7 +6,7 @@ export const keys = {
   emoji: ['이모티콘 전용','이모티콘만 쓸 수 있는 모드를 켜거나 끕니다.'],
   slow: ['저속 채팅','저속 채팅을 설정한 간격으로 켜거나 끕니다.'],
   pause: ['후원 알림 정지','후원 알림을 일시정지하거나 재개합니다. 후원 자체는 계속 받습니다.'],
-  skip: ['TTS 넘기기','방송 중 TTS를 넘기도록 요청합니다.'],
+  skip: ['후원·영상 넘기기','방송 중 후원 알림이나 영상 도네이션을 넘기도록 요청합니다.'],
   cycle: ['모드 순환','모든 오버레이의 모드를 순서대로 바꿉니다.'],
   edit: ['수정','모든 오버레이를 이동하고 크기를 바꿀 수 있습니다.'],
   interact: ['상호작용','오버레이 안의 버튼과 링크를 조작할 수 있습니다.'],
@@ -70,7 +70,7 @@ export function resolveKey(type, settings, state, long=false) {
     }
     case 'ad': {
       if (!channel) break;
-      if (state.isLive===false) return {title:'방송 OFF',tone:'offair'};
+      if (state.isLive===false) return {title:'방송 필요',tone:'offair'};
       if (state.adCanPostpone===true) {
         const label=Number.isInteger(state.adRemained)?'미루기 ('+state.adRemained+')':'10분 미루기';
         return {title:label,tone:'ready',command:{action:'ad.postpone',channelId}};
@@ -89,7 +89,7 @@ export function resolveKey(type, settings, state, long=false) {
     case 'pause':
     case 'skip':
       if (!channel) break;
-      if (state.isLive===false) return {title:'방송 OFF',tone:'offair'};
+      if (state.isLive===false) return {title:'방송 필요',tone:'offair'};
       if (state.isLive!==true || !known(paused)) break;
       if (type==='pause') return view(paused?'정지 중':'알림 켬',!paused,{action:'remote.pause',channelId,active:!paused});
       if (paused) return view('정지 중',false);

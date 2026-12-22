@@ -319,7 +319,7 @@ test('SDK + local mock: confirmed state / PI / no replay / stale instance / dyna
   state.isLive=false;
   send('propertyInspectorDidAppear','pause');
   send('sendToPlugin','pause');
-  await check(()=>titles.pause?.includes('방송 OFF') && events.some(m=>m.event==='sendToPropertyInspector'&&m.payload.isLive===false&&m.payload.paused===false),'live context and PI');
+  await check(()=>titles.pause?.includes('방송 필요') && events.some(m=>m.event==='sendToPropertyInspector'&&m.payload.isLive===false&&m.payload.paused===false),'live context and PI');
   await tap('pause');await tap('skip');
   assert.equal(commands.length,13,'offline alerts and TTS disabled');
   assert.ok(!images.pause.includes('#42edb0') && !images.skip.includes('#42edb0'));
@@ -350,7 +350,7 @@ test('SDK + local mock: confirmed state / PI / no replay / stale instance / dyna
   await check(()=>state.accountRevision==='r2','single user-initiated switch');
   const switchedAt=events.length;
   deliverOld();
-  await check(()=>titles.profile==='둘째'&&titles['profile-alpha']==='첫계정'&&images['profile-alpha'].includes('#8d98a8')&&lit('profile-alpha') && lit('profile')&&images.profile.includes('#59f2ba')&&titles.emoji?.endsWith('ON')&&titles.slow?.endsWith('30초')&&titles.skip?.endsWith('방송 OFF'),'all profile keys updated from new account');
+  await check(()=>titles.profile==='둘째'&&titles['profile-alpha']==='첫계정'&&images['profile-alpha'].includes('#8d98a8')&&lit('profile-alpha') && lit('profile')&&images.profile.includes('#59f2ba')&&titles.emoji?.endsWith('ON')&&titles.slow?.endsWith('30초')&&titles.skip?.endsWith('방송 필요'),'all profile keys updated from new account');
   assert.ok(!events.slice(switchedAt).some(m=>m.event==='setTitle'&&m.context==='emoji'&&m.payload.title.endsWith('OFF')),'late previous account result cannot repaint');
   assert.ok(!events.slice(switchedAt).some(m=>m.event==='setTitle'&&((m.context==='profile'&&m.payload.title==='첫계정')||(m.context==='profile-alpha'&&m.payload.title==='둘째'))),'out-of-order response cannot swap target labels');
   assert.equal(commands.length,15);

@@ -59,11 +59,11 @@ test('inspector: host background remains transparent, donation hints respect sig
   const {inputs,emit}=load('pause');
   emit({connected:false,title:'로딩 중'});
   assert.equal(inputs.status.textContent,'로딩 중');
-  emit({connected:true,title:'방송 OFF',isLive:false,paused:false});
+  emit({connected:true,title:'방송 필요',isLive:false,paused:false});
   assert.match(inputs.hint.textContent,/방송 중이 아닙니다/);
   assert.match(inputs.hint.textContent,/사용할 수 없/);
   assert.equal(inputs.status.dataset.ok,'false');
-  emit({connected:true,title:'방송 OFF',isLive:false,paused:true});
+  emit({connected:true,title:'방송 필요',isLive:false,paused:true});
   assert.match(inputs.hint.textContent,/사용할 수 없/);
   emit({connected:true,title:'확인 중',isLive:null,paused:null});
   assert.doesNotMatch(inputs.hint.textContent,/방송 중이 아닙니다/);
@@ -78,7 +78,7 @@ test('TTS inspector explains a request, not playback',()=>{
   const {inputs,emit}=load('skip');
   emit({connected:true,title:'넘기기 요청',isLive:true,paused:false});
   assert.match(inputs.hint.textContent,/재생 중인지 확인할 수 없습니다/);
-  emit({connected:true,title:'방송 OFF',isLive:false,paused:false});
+  emit({connected:true,title:'방송 필요',isLive:false,paused:false});
   assert.match(inputs.hint.textContent,/방송 중이 아닙니다/);
   assert.equal(inputs.status.dataset.ok,'false');
 });

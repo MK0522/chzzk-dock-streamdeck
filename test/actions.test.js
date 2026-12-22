@@ -66,12 +66,12 @@ test('capture status must not promise unsupported or unconfirmed privacy',()=>{
 test('off air is not paused, logged out, status unknown or disconnected',()=>{
   for(const paused of [true,false,null]){
     const off=resolveKey('pause',{},{...state,paused,isLive:false});
-    assert.match(off.title,/방송 OFF/);
+    assert.match(off.title,/방송 필요/);
     assert.equal(off.command,undefined);
     assert.equal(off.tone,'offair');
     for(const isLive of [true,null,undefined]){
       const other=resolveKey('pause',{},{...state,isLive,paused});
-      assert.doesNotMatch(other.title,/방송 OFF/);
+      assert.doesNotMatch(other.title,/방송 필요/);
       assert.deepEqual(other.command,isLive===true?cmd('pause',{},false,{paused}):undefined);
     }
   }
@@ -82,7 +82,7 @@ test('off air is not paused, logged out, status unknown or disconnected',()=>{
 test('TTS request can be offered only on verified on-air unpaused channels',()=>{
   assert.match(resolveKey('skip',{},state).title,/넘기기 요청/);
   const cases=[
-    [{isLive:false},'방송 OFF'],[{isLive:null},'상태 없음'],[{isLive:undefined},'상태 없음'],
+    [{isLive:false},'방송 필요'],[{isLive:null},'상태 없음'],[{isLive:undefined},'상태 없음'],
     [{paused:null},'상태 없음'],[{paused:true},'정지 중'],[{channelId:''},'로그인 필요']
   ];
   for (const [override,label] of cases) {
@@ -201,7 +201,7 @@ test('collab, ad, per-source layer mode, layer label, and obs removal',async()=>
     assert.deepEqual(cmd('collab',{},true,{collabWindow,collabTopmost}),expectedLong);
   }
 
-  assert.equal(resolveKey('ad',{},{...state,isLive:false,adCanPostpone:true}).title,'방송 OFF');
+  assert.equal(resolveKey('ad',{},{...state,isLive:false,adCanPostpone:true}).title,'방송 필요');
   assert.equal(cmd('ad',{},false,{isLive:false,adCanPostpone:true}),undefined);
   assert.equal(resolveKey('ad',{},{...state,isLive:true,adCanPostpone:false}).command,undefined);
   const ready=resolveKey('ad',{},{...state,isLive:true,adCanPostpone:true,adRemained:2});
